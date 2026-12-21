@@ -1,4 +1,12 @@
-// Package validator provides input validation utilities with error collection
+// Package validator provides input validation with per-field error collection.
+//
+// Validating user input typically requires checking many fields and reporting all
+// failures at once rather than stopping at the first error. [Validator] collects
+// errors keyed by field name so handlers can pass them back to a form for display.
+//
+// Use [Validator.Check] to record a failure for a field, [Validator.Valid] to test
+// whether all checks passed, and the standalone helpers ([NotBlank], [MinChars],
+// [Matches], [PermittedValue], etc.) to build readable validation expressions.
 package validator
 
 import (
