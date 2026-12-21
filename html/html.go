@@ -41,9 +41,13 @@ type HTML struct {
 }
 
 // New returns an HTML renderer backed by the given options.
+// Logger defaults to slog.Default() if nil.
 func New(opts Options) *HTML {
 	if opts.Block == "" {
 		opts.Block = "root"
+	}
+	if opts.Logger == nil {
+		opts.Logger = slog.Default()
 	}
 	return &HTML{
 		logger:        opts.Logger,
