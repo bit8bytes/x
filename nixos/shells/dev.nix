@@ -3,8 +3,14 @@
 { pkgs, ... }:
 pkgs.mkShellNoCC {
   packages = with pkgs; [
-    git
     go
+    govulncheck
+    gosec
+    gopls
+    golangci-lint
+    go-licenses
+    git
+    addlicense
   ];
   shellHook = ''
     echo "Welcome to the dev shell! All required tools are available."
