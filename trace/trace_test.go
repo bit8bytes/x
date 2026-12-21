@@ -7,17 +7,17 @@ import (
 	"github.com/bit8bytes/x/trace"
 )
 
+// A mismatched ID means log lines from different services cannot be correlated.
 func TestRoundtrip(t *testing.T) {
 	ctx := trace.NewContext(context.Background(), "abc-123")
-	got := trace.From(ctx)
-	if got.String() != "abc-123" {
+	if got := trace.From(ctx); got != "abc-123" {
 		t.Fatalf("got %q, want %q", got, "abc-123")
 	}
 }
 
+// Callers must be able to check for a missing trace ID without panicking.
 func TestFromEmpty(t *testing.T) {
-	got := trace.From(context.Background())
-	if got.String() != "" {
+	if got := trace.From(context.Background()); got != "" {
 		t.Fatalf("got %q, want empty string", got)
 	}
 }

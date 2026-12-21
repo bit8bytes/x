@@ -1,7 +1,11 @@
-// Package trace provides helpers for propagating trace IDs through context.
-// A trace ID is a string token attached to a request at its entry point and
-// carried through every layer via context.Context. Use [NewContext] to attach
-// an ID and [From] to retrieve it for logging or outbound headers.
+// Package trace provides helpers for propagating a trace ID through context.Context.
+//
+// A trace ID is a string attached to a request at its entry point, typically a UUID
+// or the value of an incoming X-Request-ID header. It is carried through every layer
+// of the application so that all log lines for a single request share the same identifier.
+//
+// Use [NewContext] to attach an ID at the boundary (middleware or main handler) and [From]
+// to retrieve it downstream for logging or forwarding in outbound headers.
 package trace
 
 import "context"
@@ -17,17 +21,8 @@ func NewContext(ctx context.Context, id string) context.Context {
 	return context.WithValue(ctx, key, id)
 }
 
-// From returns the trace ID stored in ctx.
-// It returns an empty Trace if no ID has been set.
-func From(ctx context.Context) Trace {
+// From returns the trace ID stored in ctx, or an empty string if none was set.
+func From(ctx context.Context) string {
 	v, _ := ctx.Value(key).(string)
-	return Trace(v)
-}
-
-// Trace is the string representation of a trace ID.
-type Trace string
-
-// String returns the underlying string value of t.
-func (t *Trace) String() string {
-	return string(*t)
+	return v
 }
