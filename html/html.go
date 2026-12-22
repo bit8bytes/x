@@ -61,6 +61,8 @@ func New(opts Options) *HTML {
 // returns a non-nil *httperr.Error, it logs the internal error and renders the error page.
 // Returning an error instead of writing it directly keeps error rendering out of handler logic
 // and ensures every error is logged and rendered consistently.
+//
+//	mux.Handle("GET /home", rnd.Handle(h.Home))
 func (rnd *HTML) Handle(fn httperr.HandlerFunc) http.HandlerFunc {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if err := fn(w, r); err != nil {
@@ -81,6 +83,10 @@ func (rnd *HTML) Handle(fn httperr.HandlerFunc) http.HandlerFunc {
 
 // Render executes the named template into a buffer and writes it to w with the given status code.
 // Buffering prevents a partial write if template execution fails after headers are sent.
+//
+//	func (h *Handler) Home(w http.ResponseWriter, r *http.Request) *httperr.Error {
+//		return h.rnd.Render(w, r, http.StatusOK, "home.tmpl", nil)
+//	}
 func (rnd *HTML) Render(w http.ResponseWriter, _ *http.Request, status int, tmpl string, data any) error {
 	t, ok := rnd.cache[tmpl]
 	if !ok {
