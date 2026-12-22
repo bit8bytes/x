@@ -73,7 +73,7 @@ func (rnd *HTML) Handle(fn httperr.HandlerFunc) http.HandlerFunc {
 			if renderErr := rnd.Render(w, r, err.Code, rnd.errorTemplate, err); renderErr != nil {
 				rnd.logger.ErrorContext(r.Context(),
 					"render error page",
-					slog.Any("err", renderErr),
+					slog.Any("err", renderErr.Err),
 				)
 				http.Error(w, err.Message, err.Code)
 			}
@@ -87,22 +87,22 @@ func (rnd *HTML) Handle(fn httperr.HandlerFunc) http.HandlerFunc {
 //	func (h *Handler) Home(w http.ResponseWriter, r *http.Request) *httperr.Error {
 //		return h.rnd.Render(w, r, http.StatusOK, "home.tmpl", nil)
 //	}
-func (rnd *HTML) Render(w http.ResponseWriter, _ *http.Request, status int, tmpl string, data any) error {
+func (rnd *HTML) Render(w http.ResponseWriter, _ *http.Request, status int, tmpl string, data any) *httperr.Error {
 	t, ok := rnd.cache[tmpl]
 	if !ok {
-		return fmt.Errorf("template not found: %s", tmpl)
+		return httperr.InternalServerError(fmt.Errorf("template not found: %s", tmpl))
 	}
 
 	buf := new(bytes.Buffer)
 	if err := t.ExecuteTemplate(buf, rnd.block, data); err != nil {
-		return fmt.Errorf("render: %w", err)
+		return httperr.InternalServerError(fmt.Errorf("render: %w", err))
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 
 	if _, err := buf.WriteTo(w); err != nil {
-		return fmt.Errorf("render write: %w", err)
+		return httperr.InternalServerError(fmt.Errorf("render write: %w", err))
 	}
 	return nil
 }
